@@ -1,21 +1,26 @@
 year?=$(shell date +%Y)
 day?=$(shell date +%d)
+RUN:=uv run
 
 foo:
 	@echo $(year) $(day)
+
+setup:
+	uv venv
+	uv pip install -r requirements.txt
 
 $(year):
 	mkdir -p $@
 
 $(year)/dec$(day).py:
-	python helpers/newday.py --year=$(year) --day=$(day)
+	$(RUN) helpers/newday.py --year=$(year) --day=$(day)
 # 	cp templates/decXX.py $@
 
 $(year)/dec$(day)_test.txt:
 	cp templates/decXX_test.txt $@
 
 $(year)/dec$(day).txt:
-	python 2024/reader.py --year=$(year) --day=$(day)
+	$(RUN) $(year)/reader.py --year=$(year) --day=$(day)
 
 
 today: $(year) $(year)/dec$(day).py $(year)/dec$(day)_test.txt $(year)/dec$(day).txt
