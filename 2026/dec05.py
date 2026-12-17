@@ -6,7 +6,7 @@ from typing import List  # noqa E401
 
 from reader import get_data, set_logging, timeit
 
-runtest = not True
+runtest = False
 stardate = "05"
 year = "2026"
 
@@ -67,6 +67,7 @@ def parse(tokens: List[str]) -> str:
     return int(s), matches
 
 
+@timeit
 def star1(data: List[str]):
     tokens = data[0].split(" ")
     all_combos = list(itertools.product(tokens, repeat=1)) \
@@ -85,6 +86,24 @@ def star1(data: List[str]):
 @timeit
 def star2(data):
     logging.debug("running star 2")
+    tokens = data[0].split(" ")
+    seen = set("0")
+    queue = deque(["0"])
+    while queue:
+        start = queue.pop()
+        for t in tokens:
+            for op, fn in ops.items():
+                m = op.search(t)
+                if m is None:
+                    continue
+                s = fn(m, start)
+                if len(s) > 4:
+                    continue
+                if s not in seen:
+                    seen.add(s)
+                    queue.append(s)
+
+    print(sum([int(_) for _ in seen]))
 
 
 star1(data)
